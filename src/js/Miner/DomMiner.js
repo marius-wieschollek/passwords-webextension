@@ -1,5 +1,6 @@
 import FormService from '@js/Services/FormService';
 import MessageService from '@js/Services/MessageService';
+import ShadowDomHelper from '@js/Helper/ShadowDomHelper';
 
 export default class DomMiner {
 
@@ -10,12 +11,14 @@ export default class DomMiner {
         this._knownForms = [];
         this._mutationObserver = null;
         this._observerTimer = null;
+        this._pollTries = 0;
     }
 
     init() {
         if(this._isPasswordsApp()) {
             return;
         }
+        this._pollTries = 0;
         window.addEventListener(
             'beforeunload',
             () => {this._checkForNewPassword();},
@@ -220,9 +223,16 @@ export default class DomMiner {
         clearTimeout(this._observerTimer);
         this._observerTimer = null;
 
-        if(document.querySelector('input[type="password"]') === null) {
+        if(ShadowDomHelper.findPasswordField() === null) {
+            // Mutations inside shadow roots do not reach the body observer,
+            // so poll while a shadow-DOM app is still rendering its login form
+            if(ShadowDomHelper.hasOpenShadowRoot() && this._pollTries < 50) {
+                this._pollTries++;
+                this._observerTimer = setTimeout(() => {this._processPendingMutations();}, 250);
+            }
             return;
         }
+        this._pollTries = 0;
 
         let forms       = new FormService(),
             loginFields = forms.getLoginFields();

@@ -1,3 +1,5 @@
+import ShadowDomHelper from '@js/Helper/ShadowDomHelper';
+
 export default class AbstractPasswordPaste {
 
     /** @type {PasswordPasteRequest} **/
@@ -34,7 +36,7 @@ export default class AbstractPasswordPaste {
      */
     _fillFormFields(formFields) {
         formFields.forEach((field) => {
-            let element = document.getElementById(field.id);
+            let element = ShadowDomHelper.getElementById(field.id);
             if (element !== null && element !== undefined) {
                 if (!element.readOnly && !element.disabled && !element.hidden) {
                     this._insertTextIntoField(element, field.value);
