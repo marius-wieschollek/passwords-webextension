@@ -14,14 +14,14 @@ export default new class ServerTimeoutManager {
     }
 
     init() {
-        if(this._interval === null) {
-            this._interval = setInterval(() => {
-                this._checkAllClientTimeouts()
-                    .catch(ErrorManager.catch);
-            }, 60 * 1000);
-            this._lastInteraction = Date.now();
-            this._setUpActivityTriggers();
-        }
+        if(this._interval !== null) return;
+
+        this._interval = setInterval(() => {
+            this._checkAllClientTimeouts()
+                .catch(ErrorManager.catch);
+        }, 60 * 1000);
+        this._lastInteraction = Date.now();
+        this._setUpActivityTriggers();
 
         subscribe('server:added', async (s) => { await this._addServerKeepaliveRequests(s); });
         subscribe('server:removed', (s) => { this._removeServerKeepaliveRequests(s); });
@@ -143,12 +143,16 @@ export default new class ServerTimeoutManager {
      * @private
      */
     async _addServerKeepaliveRequests(server) {
+        if(this._keepaliveTimers.hasOwnProperty(server.getId())) {
+            return ;
+        }
+
         let api                = await ApiRepository.findById(server.getId()),
             settingsRepository = /** @type {SettingRepository} **/ api.getInstance('repository.setting'),
             settings           = await settingsRepository.findByName('user.session.lifetime'),
             serverLifetime     = settings.has('user.session.lifetime') ? settings.get('user.session.lifetime').getValue():600,
-            lifetime           = (serverLifetime * 1000) - 2000;
+            lifetime           = Math.max(10000, (serverLifetime * 1000) - 2000);
 
-        this._keepaliveTimers[server.getId()] = setInterval(() => { this._keepalive(server); }, lifetime - 2000);
+        this._keepaliveTimers[server.getId()] = setInterval(() => { this._keepalive(server); }, lifetime);
     }
 };
