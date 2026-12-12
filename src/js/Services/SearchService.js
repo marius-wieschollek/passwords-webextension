@@ -12,7 +12,7 @@ import ErrorManager from "@js/Manager/ErrorManager";
 export default new class SearchService {
 
     constructor() {
-        this._items = {};
+        this._items = new Map();
         this._indexes = {
             password: new Index(new PasswordIndexer()),
             folder  : new Index(new FolderIndexer()),
@@ -31,9 +31,9 @@ export default new class SearchService {
 
 
     get(id) {
-        if(!this._items.hasOwnProperty(id)) return null;
+        if(!this._items.has(id)) return null;
 
-        return this._items[id];
+        return this._items.get(id);
     }
 
     /**
@@ -124,8 +124,17 @@ export default new class SearchService {
      */
     _addItem(item) {
         if(this._indexes.hasOwnProperty(item.MODEL_TYPE)) {
-            this._indexes[item.MODEL_TYPE].add(item);
-            this._items[item.getId()] = item;
+            try {
+                if(this._items.has(item.getId())) {
+                    this._indexes[item.MODEL_TYPE].update(item);
+                } else {
+                    this._indexes[item.MODEL_TYPE].add(item);
+                }
+
+                this._items.set(item.getId(), item);
+            } catch (e) {
+                ErrorManager.logError(e);
+            }
         } else {
             ErrorManager.error('Unknown item can not be indexed', {item});
         }
@@ -138,9 +147,10 @@ export default new class SearchService {
      */
     _removeItem(item) {
         let id = item.getId();
-        if(!this._items.hasOwnProperty(id)) return;
-        this._indexes[item.MODEL_TYPE].remove(id);
-        delete this._items[id];
+        if(this._indexes.hasOwnProperty(item.MODEL_TYPE)) {
+            this._indexes[item.MODEL_TYPE].remove(id);
+        }
+        this._items.delete(id);
     }
 
     /**
@@ -149,12 +159,7 @@ export default new class SearchService {
      * @private
      */
     _updateItem(item) {
-        let id = item.getId();
-        if(!this._items.hasOwnProperty(id)) {
-            this._addItem(item);
-            return;
-        }
-        this._indexes[item.MODEL_TYPE].update(item);
-        this._items[id] = item;
+        this._removeItem(item);
+        this._addItem(item);
     }
 };
