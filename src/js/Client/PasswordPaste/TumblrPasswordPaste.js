@@ -23,15 +23,39 @@ export default class TumblrPasswordPaste extends AbstractPasswordPaste {
         }
 
         this._insertTextIntoField(emailField, this._passwordPasteRequest.getUser());
-        this._simulateEnter(emailField);
+        // Only needed for the old two-step login. The current form shows both fields at once,
+        // and pressing Enter here would submit it with an empty password.
+        if(!this._isVisible('input[name="password"]')) {
+            this._simulateEnter(emailField);
+        }
         let passwordField = await this._waitForElement('input[name="password"]');
         this._insertTextIntoField(passwordField, this._passwordPasteRequest.getPassword());
 
         if(this._passwordPasteRequest.isSubmit()) {
             await this._wait(1000);
-            this._simulateEnter(passwordField);
+            this._submitForm(passwordField);
         }
 
         return true;
+    }
+
+    /**
+     * Tumblr rejects logins submitted via a simulated Enter key press with a
+     * "wrong credentials" error, so submit the form through its login button instead.
+     *
+     * @param {HTMLInputElement} passwordField
+     * @private
+     */
+    _submitForm(passwordField) {
+        let form         = passwordField.form,
+            submitButton = form?.querySelector('button[type="submit"], input[type="submit"]');
+
+        if(form && submitButton && typeof form.requestSubmit === 'function') {
+            form.requestSubmit(submitButton);
+        } else if(submitButton) {
+            this._simulateClick(submitButton);
+        } else {
+            this._simulateEnter(passwordField);
+        }
     }
 }
