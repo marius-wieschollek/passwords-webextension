@@ -1,10 +1,16 @@
+import ShadowDomHelper from '@js/Helper/ShadowDomHelper';
+
 export default class FormService {
 
     getPasswordFields(rootNode = document) {
         let fields;
         try {
             if(!rootNode || !rootNode.querySelectorAll) rootNode = document;
-            fields = rootNode.querySelectorAll('input[type="password"]');
+            if(rootNode === document) {
+                fields = ShadowDomHelper.querySelectorAll('input[type="password"]');
+            } else {
+                fields = rootNode.querySelectorAll('input[type="password"]');
+            }
         } catch(e) {
             console.error(rootNode, e);
             return [];
@@ -34,12 +40,16 @@ export default class FormService {
      * @return {(HTMLFormElement|void)}
      */
     getParentForm(el) {
-        while(el.parentNode) {
-            if(el.parentNode.nodeName.toLowerCase() === 'form') {
-                return el.parentNode;
+        while(el) {
+            let parent = el.parentNode;
+            if(!parent && el instanceof ShadowRoot) parent = el.host;
+            if(!parent) return undefined;
+            if(parent.nodeName && parent.nodeName.toLowerCase() === 'form') {
+                return parent;
             }
-            el = el.parentNode;
+            el = parent;
         }
+        return undefined;
     }
 
     /**
@@ -66,7 +76,7 @@ export default class FormService {
             let current = passwords[i],
                 form    = this.getParentForm(current);
             if(form && this.checkIfFormVisible(form)) {
-                let fields        = form.querySelectorAll('input, button'),
+                let fields        = ShadowDomHelper.querySelectorAll('input, button', form),
                     lastUserGuess = null,
                     pair          = {form: form, pass: current};
 
@@ -111,7 +121,7 @@ export default class FormService {
                 if(!pair.user && pair.secondGuess) pair.user = pair.secondGuess;
 
                 if(!pair.submit) {
-                    pair.submit = form.querySelector('button[type="submit"]');
+                    pair.submit = ShadowDomHelper.querySelector('button[type="submit"]', form);
                 }
                 if(!pair.submit && form.id) {
                     let submit = document.querySelector(`button[form="${form.id}"][type=submit], input[form="${form.id}"][type=submit]`);
