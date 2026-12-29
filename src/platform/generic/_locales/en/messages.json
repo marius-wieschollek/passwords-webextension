@@ -1,14 +1,34 @@
 {
+    "KpexAccess": {
+        "message": "Allow site access",
+        "description": "Access to matching passkey site"
+    },
+    "KpexPermission": {
+        "message": "Allow access to this site or open the extension from the toolbar.",
+        "description": "Access to matching passkey site"
+    },
+    "PasswordFillOnly": {
+        "message": "Fill",
+        "description": "Manual fill action in the password list"
+    },
+    "PasswordFillHint": {
+        "message": "Fill login details without submitting the form",
+        "description": "Manual fill action in the password list"
+    },
+    "PasswordFillRejected": {
+        "message": "Check the saved HTTPS origin, account and visible password field.",
+        "description": "Manual fill action in the password list"
+    },
     "KpexPrepare": {
         "message": "Prepare sign-in",
         "description": "Passkey authentication in password details"
     },
     "KpexHelp": {
-        "message": "Prepare first. Start passkey sign-in on this site, then reopen this entry to approve within 60 seconds.",
+        "message": "Then start passkey sign-in on this site within 60 seconds.",
         "description": "Passkey authentication in password details"
     },
     "KpexWaiting": {
-        "message": "Start sign-in on the site and reopen this entry.",
+        "message": "Start passkey sign-in on the site now.",
         "description": "Passkey authentication in password details"
     },
     "KpexConfirm": {

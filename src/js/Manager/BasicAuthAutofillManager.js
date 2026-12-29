@@ -1,3 +1,4 @@
+import {isPasskeyEntry} from '@js/Helper/CredentialKind.mjs';
 import SystemService from "@js/Services/SystemService";
 import RecommendationManager from "@js/Manager/RecommendationManager";
 import SettingsService from '@js/Services/SettingsService';
@@ -50,7 +51,7 @@ export default new class BasicAuthAutofillManager {
         if(!this._setting.getValue()) return;
         let recommendations = RecommendationManager.getSuggestionsForUrl(`https://${requestDetails.challenger.host}`, requestDetails.incognito);
 
-        if(recommendations.length !== 0 && this._pendingRequests.indexOf(requestDetails.requestId) === -1) {
+        if(recommendations.length !== 0 && !isPasskeyEntry(recommendations[0]) && this._pendingRequests.indexOf(requestDetails.requestId) === -1) {
             this._pendingRequests.push(requestDetails.requestId);
             let recommendation = recommendations[0];
 

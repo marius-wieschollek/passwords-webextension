@@ -2,10 +2,16 @@
 
 This experimental Chromium MV3 integration uses a private, active password entry with KeePassXC KPEX fields in its notes. The original notes and their encryption settings remain unchanged. The extension must already have access to the decrypted record. Use only a disposable test account for development.
 
-1. Open a matching HTTPS site in the active tab. Open the extension and the password details for your account.
+1. Open a matching HTTPS site in the active tab. Click the login field. In a normal browser window the extension offers matching private passkeys automatically, once per document. If no popup appears, open the extension from the toolbar. Choose **Passkey** for the intended account if multiple credentials match. If prompted, either grant access to this specific HTTPS host or open the toolbar icon manually for temporary access.
 2. Check the site and choose **Prepare sign-in**. Start the website’s passkey sign-in in the same document.
-3. Reopen the entry within 60 seconds. Check the displayed origin and select **Approve sign-in** or **Cancel**. Check the website for the final outcome.
+3. The extension requests confirmation automatically. If necessary, reopen the entry within 60 seconds. Check the displayed origin and select **Approve sign-in** or **Cancel**. Check the website for the final outcome.
 4. Requests requiring verification or PRF need a local platform authenticator. The explicit setup button creates a separate verification credential for the extension origin. Only its public ID is retained in local extension storage. This does not enroll a credential on the website.
+
+## Passwords and passkeys
+
+The **Fill** button fills one visible password on the exact saved HTTPS origin without submitting the form. It refuses conflicting usernames. Clicking the original password label still uses the configured submit setting. KPEX records and labels ending in (Passkey) open the details view and are excluded from password paste, context-menu suggestions and automatic login. To use a regular password from a different entry, search for it by name.
+
+Programmatic popup opening requires a supported Chromium version and a browser toolbar. It does not add a credential to the native browser chooser. The optional host permission is requested only on a user action for the specific matching site. A host grant may persist until revoked in extension settings. No host access is granted by the suggestion itself.
 
 ## Boundaries for review
 

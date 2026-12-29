@@ -1,6 +1,7 @@
 <template>
     <section v-if="site" class="passkey">
         <strong>Passkey · {{ site }}</strong>
+        <div v-if="password.getUserName()">{{ password.getUserName() }}</div>
         <div v-if="origin" dir="ltr">{{ origin }}</div>
         <p v-if="message" role="status">{{ text(message) }}</p>
         <button v-if="action" type="button" :disabled="busy" @click="run(action)">{{ text(action) }}</button>
@@ -9,8 +10,9 @@
 </template>
 
 <script>
+    import {isPasskeyEntry} from '@js/Helper/CredentialKind.mjs';
     import {readKpex} from '@js/Helper/Passkey.mjs';
-    import {approve, cancel, enroll, inspect, prepare} from '@js/Helper/PasskeyTab.mjs';
+    import {activeSite, requestSite, approve, cancel, enroll, inspect, prepare} from '@js/Helper/PasskeyTab.mjs';
     import LocalisationService from '@js/Services/LocalisationService';
 
     export default {
@@ -30,7 +32,13 @@
             },
             async refresh() {
                 const key = readKpex(this.password);
-                if(!key) return;
+                if(!key) {
+                    if(isPasskeyEntry(this.password)) {
+                        this.site = this.password.getLabel();
+                        this.message = 'Unavailable';
+                    }
+                    return;
+                }
                 this.site = key.rp;
                 try {
                     const state = await inspect(key);
@@ -50,6 +58,15 @@
                 } catch {
                     this.action = '';
                     this.message = 'Unavailable';
+                    const tab = await activeSite(key.rp).catch(() => null);
+                    if(tab) {
+                        this.origin = new URL(tab.url).origin;
+                        const origins = ['https://' + new URL(tab.url).hostname + '/*'];
+                        if(!await chrome.permissions.contains({origins})) {
+                            this.action = 'Access';
+                            this.message = 'Permission';
+                        }
+                    }
                 }
             },
             async run(action) {
@@ -57,6 +74,7 @@
                 this.busy = true;
                 try {
                     const key = readKpex(this.password);
+                    if(action === 'Access' && !await requestSite(key.rp, this.origin)) throw Error();
                     if(action === 'Prepare') await prepare(key, this.pending.target);
                     if(action === 'Cancel') await cancel(this.pending);
                     if(action === 'Enroll') await enroll();

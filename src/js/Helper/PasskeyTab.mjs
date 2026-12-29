@@ -60,6 +60,7 @@ export function preparePage(rp, token) {
         } catch { return original.apply(this, arguments); }
         return new Promise((resolve, reject) => {
             pending = {request, resolve, reject, signal: options.signal};
+            window.dispatchEvent(new Event('nextcloud-passkey-request'));
             options.signal?.addEventListener('abort', fail, {once: true});
             if(pk.timeout > 0) {
                 clearTimeout(timer);
@@ -95,9 +96,23 @@ export function preparePage(rp, token) {
     return true;
 }
 
-async function current(rp) {
+export async function activeSite(rp) {
     const [tab] = await chrome.tabs.query({currentWindow: true, active: true});
     if(!tab?.url || !matches(new URL(tab.url).origin, rp) || !tab.url.startsWith('https://')) throw Error();
+    return tab;
+}
+
+// A programmatically opened action popup does not receive an activeTab grant.
+// Only request the exact HTTPS host from a user click after checking the RP.
+export async function requestSite(rp, expectedOrigin) {
+    const tab = await activeSite(rp);
+    const url = new URL(tab.url);
+    if(url.origin !== expectedOrigin || !navigator.userActivation.isActive) return false;
+    return chrome.permissions.request({origins: ['https://' + url.hostname + '/*']});
+}
+
+export async function current(rp) {
+    const tab = await activeSite(rp);
     const [frame] = await chrome.scripting.executeScript({
         target: {tabId: tab.id, frameIds: [0]}, world: 'ISOLATED',
         func: () => window === top && isSecureContext && document.visibilityState === 'visible' ? location.origin : null

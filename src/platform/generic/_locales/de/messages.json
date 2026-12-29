@@ -1,14 +1,34 @@
 {
+    "KpexAccess": {
+        "message": "Website freigeben",
+        "description": "Access to matching passkey site"
+    },
+    "KpexPermission": {
+        "message": "Erlaube den Zugriff für diese Website oder öffne die Erweiterung über die Symbolleiste.",
+        "description": "Access to matching passkey site"
+    },
+    "PasswordFillOnly": {
+        "message": "Ausfüllen",
+        "description": "Manual fill action in the password list"
+    },
+    "PasswordFillHint": {
+        "message": "Anmeldedaten einfügen, ohne das Formular abzuschicken",
+        "description": "Manual fill action in the password list"
+    },
+    "PasswordFillRejected": {
+        "message": "Bitte gespeicherte HTTPS-Adresse, Konto und sichtbares Passwortfeld prüfen.",
+        "description": "Manual fill action in the password list"
+    },
     "KpexPrepare": {
         "message": "Anmeldung vorbereiten",
         "description": "Passkey authentication in password details"
     },
     "KpexHelp": {
-        "message": "Zuerst vorbereiten, dann auf der Seite die Passkey-Anmeldung starten. Diesen Eintrag innerhalb von 60 Sekunden erneut öffnen und bestätigen.",
+        "message": "Danach auf der Website innerhalb von 60 Sekunden die Passkey-Anmeldung starten.",
         "description": "Passkey authentication in password details"
     },
     "KpexWaiting": {
-        "message": "Auf der Seite anmelden und diesen Eintrag erneut öffnen.",
+        "message": "Starte jetzt die Passkey-Anmeldung auf der Website.",
         "description": "Passkey authentication in password details"
     },
     "KpexConfirm": {

@@ -1,3 +1,4 @@
+import {isPasskeyEntry} from '@js/Helper/CredentialKind.mjs';
 import SystemService         from '@js/Services/SystemService';
 import SettingsService       from "@js/Services/SettingsService";
 import LocalisationService   from '@js/Services/LocalisationService';
@@ -47,6 +48,7 @@ class ContextMenuManager {
 
         if (!this._contextMenuEnabled?.getValue()) return;
 
+        recommended = recommended.filter(entry => !isPasskeyEntry(entry));
         if(recommended.length === 0) {
             this._createBasicMenu();
         } else {
@@ -159,6 +161,7 @@ class ContextMenuManager {
             }
         }
 
+        if(isPasskeyEntry(password)) return;
         MessageService.send(
             {
                 type    : 'autofill.password',

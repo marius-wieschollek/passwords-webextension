@@ -1,3 +1,4 @@
+import {isPasskeyEntry} from '@js/Helper/CredentialKind.mjs';
 import MessageService from '@js/Services/MessageService';
 import AbstractController from '@js/Controller/AbstractController';
 import TabManager from '@js/Manager/TabManager';
@@ -20,6 +21,10 @@ export default class Fill extends AbstractController {
         /** @type {EnhancedPassword} **/
         let password = SearchService.get(message.getPayload());
 
+        if(!password || isPasskeyEntry(password)) {
+            reply.setPayload({success: false});
+            return;
+        }
         let ids = TabManager.get('autofill.ids', []);
         if(ids.indexOf(password.getId()) === -1) {
             ids.push(password.getId());

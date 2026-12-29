@@ -1,3 +1,4 @@
+import {listenForOffers} from '@js/Helper/PasskeyOffers.mjs';
 import ErrorManager from '@js/Manager/ErrorManager';
 import SearchManager from '@js/Manager/SearchManager';
 import ServerManager from '@js/Manager/ServerManager';
@@ -45,6 +46,10 @@ class Background {
             TabManager.init();
             NotificationService.init();
             RecommendationManager.init();
+            if(process.env.APP_PLATFORM === 'chrome') {
+                listenForOffers(tab => ServerManager.isAuthorized.get() && tab.id === TabManager.currentTabId &&
+                    tab.url === TabManager.get('url') && RecommendationManager.getPasskeys().length > 0);
+            }
             await AutofillManager.init();
             ThemeService.init(ThemeRepository);
             BadgeManager.init();

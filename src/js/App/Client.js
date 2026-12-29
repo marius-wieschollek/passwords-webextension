@@ -1,3 +1,4 @@
+import {watchLoginFields} from '@js/Helper/PasskeyOffers.mjs';
 import SystemService from '@js/Services/SystemService';
 import ErrorManager from '@js/Manager/ErrorManager';
 import MessageService from '@js/Services/MessageService';
@@ -18,6 +19,7 @@ class Client {
             let miner = new DomMiner();
             miner.init();
             this._initAutofill();
+            if(process.env.APP_PLATFORM === 'chrome') watchLoginFields();
         } catch(e) {
             ErrorManager.logError(e);
         }

@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash, createHmac, generateKeyPairSync, verify} from 'node:crypto';
 import {assertion, encode, decode, matches, readKpex} from '../src/js/Helper/Passkey.mjs';
+import {isPasskeyEntry} from '../src/js/Helper/CredentialKind.mjs';
+import {matchingPasskeys} from '../src/js/Helper/PasskeyOffers.mjs';
+import {fillOnly} from '../src/js/Helper/FillOnly.mjs';
 
 const origin = 'https://login.example.org';
 const hash = input => createHash('sha256').update(input).digest();
@@ -57,5 +60,25 @@ test('skip duplicates, deleted and shared records', () => {
     for(const change of [{getShare: () => 'shared'}, {isTrashed: () => true}, {isShared: () => true},
         {getNotes: () => password.getNotes() + '\nKPEX_PASSKEY_RELYING_PARTY: example.org'}]) {
         assert.equal(readKpex({...password, ...change}), null);
+    }
+});
+
+
+test('do not paste passkey placeholders, including incomplete imports', async () => {
+    const normal = {getLabel: () => 'Login', getNotes: () => ''};
+    assert.equal(isPasskeyEntry(normal), false);
+    for(const entry of [{...normal, getLabel: () => 'Site (Passkey)'},
+        {...normal, getNotes: () => 'KPEX_PASSKEY_CREDENTIAL_ID: AQI'}]) {
+        assert.equal(isPasskeyEntry(entry), true);
+        assert.equal(await fillOnly(entry), false);
+    }
+});
+
+test('offer only private visible passkeys for a matching secure origin', () => {
+    const entry = {...fixture('ec').password, isHidden: () => false};
+    const items = [entry, ...['isHidden', 'isShared', 'isTrashed', 'getShare'].map(k => ({...entry, [k]: () => true}))];
+    assert.deepEqual(matchingPasskeys(origin, items), [entry]);
+    for(const url of ['http://example.org', 'https://notexample.org', 'https://example.org.evil.test']) {
+        assert.deepEqual(matchingPasskeys(url, items), []);
     }
 });
