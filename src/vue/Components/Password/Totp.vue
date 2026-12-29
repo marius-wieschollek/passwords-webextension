@@ -56,14 +56,16 @@
         align-items: center;
         justify-content: space-between;
         box-sizing: border-box;
-        width: 100%;
+        width: calc(100% - 1rem);
         padding: 10px;
-        margin: 6px 0;
-        border: 1px solid currentColor;
+        margin: 8px .5rem;
+        border: 1px solid var(--element-hover-bg-color);
         border-radius: 6px;
         color: inherit;
-        background: transparent;
+        background: var(--element-hover-bg-color);
         cursor: pointer;
     }
+    .totp:hover, .totp:focus-visible { border-color: var(--element-active-fg-color); }
+    .totp span:last-child { color: var(--element-active-hover-fg-color); font-weight: bold; }
     strong { font: bold 18px monospace; letter-spacing: 1px; }
 </style>

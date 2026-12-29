@@ -194,6 +194,7 @@
                     if(response.getPayload().success) {
                         ToastService.success('ToastPasswordUpdated').catch(ErrorManager.catch);
                         this.password.setProperties(response.getPayload().data);
+                        this.defaultFields = this.getDefaultFields();
                     } else {
                         ToastService.error(response.getPayload().message).catch(ErrorManager.catch);
                     }

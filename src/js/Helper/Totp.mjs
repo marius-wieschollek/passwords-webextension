@@ -1,12 +1,12 @@
 const labels = /^(?:client\.ios\.otp|otp|totp|totp seed|totp settings|timeotp-(?:secret-base32|period|length|algorithm))$/i;
 
 export function secretField(label) {
-    return labels.test(label.trim()) || /^KPEX_PASSKEY_/i.test(label.trim());
+    return typeof label === "string" && (labels.test(label.trim()) || /^KPEX_PASSKEY_/i.test(label.trim()));
 }
 
 export function publicNotes(notes) {
     let insideKey = false;
-    return notes.split(/\r?\n/).filter(line => {
+    return (notes || '').split(/\r?\n/).filter(line => {
         if(/-----BEGIN PRIVATE KEY-----/.test(line)) insideKey = true;
         const hide = insideKey || /otpauth:\/\//i.test(line) || secretField(line.split(':', 1)[0]);
         if(/-----END PRIVATE KEY-----/.test(line)) insideKey = false;
@@ -45,7 +45,7 @@ export function parseTotp(notes, fields) {
             entries.set(label, value.trim());
         }
         for(const field of fields) add(field.label, field.value);
-        for(const line of notes.split(/\r?\n/)) {
+        for(const line of (notes || '').split(/\r?\n/)) {
             const sep = line.indexOf(':');
             if(/^\s*otpauth:\/\//i.test(line)) add('otp', line);
             else if(sep > 0) add(line.slice(0, sep), line.slice(sep + 1));
