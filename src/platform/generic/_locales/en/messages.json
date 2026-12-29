@@ -1,4 +1,52 @@
 {
+    "KpexPrepare": {
+        "message": "Prepare sign-in",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexHelp": {
+        "message": "Prepare first. Start passkey sign-in on this site, then reopen this entry to approve within 60 seconds.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexWaiting": {
+        "message": "Start sign-in on the site and reopen this entry.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexConfirm": {
+        "message": "Send a signed response to the site above?",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexLocal": {
+        "message": "This request requires device verification. Create a separate local credential for this extension first.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexEnroll": {
+        "message": "Set up device verification",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexApprove": {
+        "message": "Approve sign-in",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexCancel": {
+        "message": "Cancel",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexUnavailable": {
+        "message": "Open the matching HTTPS site in the active tab and check the requested account.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexFailed": {
+        "message": "Request cancelled, expired or unsupported. Try again or use browser sign-in.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexSent": {
+        "message": "Response sent. Check the site for the result.",
+        "description": "Passkey authentication in password details"
+    },
+    "CopyTotp": {
+        "message": "Copy",
+        "description": "Copy current one-time password"
+    },
     "extensionName": {
         "message": "Passwords for Nextcloud Browser Extension",
         "description": "Name of the extension."

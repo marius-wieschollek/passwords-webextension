@@ -49,6 +49,8 @@
     ],
     "permissions"            : [
         "tabs",
+        "activeTab",
+        "scripting",
         "storage",
         "clipboardWrite",
         "contextMenus",

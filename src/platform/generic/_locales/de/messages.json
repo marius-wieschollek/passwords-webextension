@@ -1,4 +1,52 @@
 {
+    "KpexPrepare": {
+        "message": "Anmeldung vorbereiten",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexHelp": {
+        "message": "Zuerst vorbereiten, dann auf der Seite die Passkey-Anmeldung starten. Diesen Eintrag innerhalb von 60 Sekunden erneut öffnen und bestätigen.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexWaiting": {
+        "message": "Auf der Seite anmelden und diesen Eintrag erneut öffnen.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexConfirm": {
+        "message": "Signierte Antwort an die oben angezeigte Website senden?",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexLocal": {
+        "message": "Für diese Anfrage ist eine Gerätebestätigung nötig. Lege dafür zuerst einen lokalen Schlüssel für die Erweiterung an.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexEnroll": {
+        "message": "Gerätebestätigung einrichten",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexApprove": {
+        "message": "Anmeldung bestätigen",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexCancel": {
+        "message": "Abbrechen",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexUnavailable": {
+        "message": "Öffne die passende HTTPS-Seite im aktiven Tab und prüfe das angeforderte Konto.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexFailed": {
+        "message": "Anfrage abgebrochen, abgelaufen oder nicht unterstützt. Erneut versuchen oder Browser-Anmeldung nutzen.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexSent": {
+        "message": "Antwort gesendet. Prüfe das Ergebnis auf der Website.",
+        "description": "Passkey authentication in password details"
+    },
+    "CopyTotp": {
+        "message": "Kopieren",
+        "description": "Copy current one-time password"
+    },
     "extensionName": {
         "message": "Passwörter für Nextcloud Browser Extension",
         "description": "Name of the extension."

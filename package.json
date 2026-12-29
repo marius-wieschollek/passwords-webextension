@@ -32,6 +32,7 @@
         "sass-resources-loader": "^2.2.5",
         "search-query-parser": "^1.6.0",
         "shoetest": "^1.2.2",
+        "tldts": "^7.6.10",
         "ua-parser-js": "^1.0.32",
         "url-loader": "^4.1.1",
         "url-parse": "^1.5.3",

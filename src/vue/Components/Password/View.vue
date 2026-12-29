@@ -13,11 +13,13 @@
             </div>
         </div>
         <div class="password-details-fields">
-            <property :editable="isEditMode" :field="field" v-for="field in defaultFields" :key="field.name" v-on:updateField="updateField" v-on:error="handleValidationError"/>
+            <passkey v-if="!isEditMode" :password="password"/>
+            <totp v-if="!isEditMode" :password="password"/>
+            <property :editable="isEditMode" :field="field" v-for="field in visibleFields" :key="field.name === 'notes' ? field.name + isEditMode : field.name" v-on:updateField="updateField" v-on:error="handleValidationError"/>
             <translate tag="label" say="LabelCustomFields" class="custom-fields" v-if="isEditMode"/>
             <custom-property :field="field"
                              :editable="isEditMode"
-                             v-for="field in customFields"
+                             v-for="field in visibleCustomFields"
                              :key="field.id"
                              v-on:error="handleValidationError"
                              v-on:updated="handleFieldUpdate"
@@ -28,6 +30,9 @@
 </template>
 
 <script>
+    import Passkey from '@vue/Components/Password/Passkey.vue';
+    import Totp from '@vue/Components/Password/Totp.vue';
+    import {secretField, publicNotes} from '@js/Helper/Totp.mjs';
     import Icon from '@vue/Components/Icon';
     import {Password} from 'passwords-client/models';
     import Property from '@vue/Components/Password/Property';
@@ -38,7 +43,7 @@
     import Translate from '@vue/Components/Translate.vue';
 
     export default {
-        components: {Translate, Icon, Property, CustomProperty},
+        components: {Passkey, Totp, Translate, Icon, Property, CustomProperty},
         props     : {
             password: {
                 type: Password
@@ -57,6 +62,15 @@
         },
 
         computed: {
+            visibleCustomFields() {
+                return this.isEditMode ? this.customFields : this.customFields.filter(field => !secretField(field.label));
+            },
+            visibleFields() {
+                if(this.isEditMode) return this.defaultFields;
+                return this.defaultFields.map(field => field.name === 'notes'
+                    ? {...field, value: publicNotes(this.updatedValues.notes ?? field.value)}
+                    : field);
+            },
             securityClass() {
                 let types = ['secure', 'warn', 'bad'];
 
@@ -182,6 +196,7 @@
                     if(response.getPayload().success) {
                         ToastService.success('ToastPasswordUpdated').catch(ErrorManager.catch);
                         this.password.setProperties(response.getPayload().data);
+                        this.defaultFields = this.getDefaultFields();
                     } else {
                         ToastService.error(response.getPayload().message).catch(ErrorManager.catch);
                     }
