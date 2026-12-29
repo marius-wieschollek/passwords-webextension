@@ -1,4 +1,8 @@
 {
+    "CopyTotp": {
+        "message": "Kopieren",
+        "description": "Copy current one-time password"
+    },
     "extensionName": {
         "message": "Passwörter für Nextcloud Browser Extension",
         "description": "Name of the extension."
