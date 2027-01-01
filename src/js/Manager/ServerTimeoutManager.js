@@ -15,18 +15,18 @@ export default new class ServerTimeoutManager {
     }
 
     init() {
-        if(this._initialized === false) {
-            TimerService.addInterval(
-                () => {
-                    this._checkAllClientTimeouts()
-                        .catch(ErrorManager.catch);
-                },
-                60
-            );
+        if(this._initialized) return;
 
-            this._lastInteraction = Date.now();
-            this._setUpActivityTriggers();
-        }
+        TimerService.addInterval(
+            () => {
+                this._checkAllClientTimeouts()
+                    .catch(ErrorManager.catch);
+            },
+            60
+        );
+
+        this._lastInteraction = Date.now();
+        this._setUpActivityTriggers();
 
         subscribe('server:added', async (s) => { await this._addServerKeepaliveRequests(s); });
         subscribe('server:removed', (s) => { this._removeServerKeepaliveRequests(s); });
@@ -148,13 +148,18 @@ export default new class ServerTimeoutManager {
      * @private
      */
     async _addServerKeepaliveRequests(server) {
+        if(this._keepaliveTimers.hasOwnProperty(server.getId())) {
+            return ;
+        }
+
         let api                = await ApiRepository.findById(server.getId()),
             settingsRepository = /** @type {SettingRepository} **/ api.getInstance('repository.setting'),
             settings           = await settingsRepository.findByName('user.session.lifetime'),
             serverLifetime     = settings.has('user.session.lifetime') ? settings.get('user.session.lifetime').getValue():600,
+            lifetime           = Math.max(10, (serverLifetime) - 5),
             listener           = (s) => {this._keepalive(s);};
 
-        TimerService.addInterval(listener, serverLifetime - 5, server);
+        TimerService.addInterval(listener, lifetime, server);
         this._keepaliveTimers[server.getId()] = listener;
     }
 };

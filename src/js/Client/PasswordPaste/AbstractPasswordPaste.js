@@ -133,7 +133,7 @@ export default class AbstractPasswordPaste {
             checkFunction = (resolve, reject) => {
                 let element = document.querySelector(selector);
 
-                if (element) {
+                if (element && element.checkVisibility()) {
                     resolve(element);
                 } else if (currentTime < time) {
                     currentTime += 25;
@@ -163,5 +163,11 @@ export default class AbstractPasswordPaste {
                 resolve();
             }, time);
         });
+    }
+
+    _isVisible(selector) {
+        let element = document.querySelector(selector);
+
+        return element && element.checkVisibility()
     }
 }
