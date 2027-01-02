@@ -1,3 +1,4 @@
+import {matchingPasskeys} from '@js/Helper/PasskeyOffers.mjs';
 import Url from 'url-parse';
 import TabManager from '@js/Manager/TabManager';
 import SettingsService from '@js/Services/SettingsService';
@@ -49,10 +50,14 @@ class RecommendationManager {
      *
      * @returns {Password[]}
      */
-    getSuggestions() {
-        if(!TabManager.has('suggested')) return [];
+    getPasskeys() {
+        return process.env.APP_PLATFORM === 'chrome' ?
+            matchingPasskeys(TabManager.get('url'), SearchService.visiblePasswords()) : [];
+    }
 
-        return TabManager.get('suggested');
+    getSuggestions() {
+        const keys = this.getPasskeys();
+        return [...new Set([...keys, ...TabManager.get('suggested', [])])];
     }
 
     /**

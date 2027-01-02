@@ -58,6 +58,7 @@ export default class Get extends AbstractController {
      * @private
      */
     _getCurrentTab() {
+        if(RecommendationManager.getPasskeys().length) return 'related';
         if(RegistryService.has('popup.tab')) {
             return RegistryService.get('popup.tab');
         }

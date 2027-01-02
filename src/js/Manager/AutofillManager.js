@@ -1,3 +1,4 @@
+import {isPasskeyEntry} from '@js/Helper/CredentialKind.mjs';
 import MessageService from "@js/Services/MessageService";
 import TabManager from "@js/Manager/TabManager";
 import ErrorManager from "@js/Manager/ErrorManager";
@@ -68,7 +69,7 @@ export default new class AutofillManager {
     _sendAutofillPassword(recommendations, url) {
         if(!this._enabled || recommendations.length === 0 || !this._autofillEnabled?.getValue() || this._isIgnoredDomain(url)) return;
         let password = this._getFirstWhitelistedPassword(recommendations, url);
-        if(!password) {
+        if(!password || isPasskeyEntry(password)) {
             return;
         }
 

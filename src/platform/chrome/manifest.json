@@ -49,12 +49,15 @@
     ],
     "permissions"            : [
         "tabs",
+        "activeTab",
+        "scripting",
         "storage",
         "clipboardWrite",
         "contextMenus",
         "notifications",
         "webRequest"
     ],
+    "optional_host_permissions": ["https://*/*"],
     "host_permissions": [
         "https://link.passwordsapp.org/*"
     ],

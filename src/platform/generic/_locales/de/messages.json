@@ -1,4 +1,72 @@
 {
+    "KpexAccess": {
+        "message": "Website freigeben",
+        "description": "Access to matching passkey site"
+    },
+    "KpexPermission": {
+        "message": "Erlaube den Zugriff für diese Website oder öffne die Erweiterung über die Symbolleiste.",
+        "description": "Access to matching passkey site"
+    },
+    "PasswordFillOnly": {
+        "message": "Ausfüllen",
+        "description": "Manual fill action in the password list"
+    },
+    "PasswordFillHint": {
+        "message": "Anmeldedaten einfügen, ohne das Formular abzuschicken",
+        "description": "Manual fill action in the password list"
+    },
+    "PasswordFillRejected": {
+        "message": "Bitte gespeicherte HTTPS-Adresse, Konto und sichtbares Passwortfeld prüfen.",
+        "description": "Manual fill action in the password list"
+    },
+    "KpexPrepare": {
+        "message": "Anmeldung vorbereiten",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexHelp": {
+        "message": "Danach auf der Website innerhalb von 60 Sekunden die Passkey-Anmeldung starten.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexWaiting": {
+        "message": "Starte jetzt die Passkey-Anmeldung auf der Website.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexConfirm": {
+        "message": "Signierte Antwort an die oben angezeigte Website senden?",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexLocal": {
+        "message": "Für diese Anfrage ist eine Gerätebestätigung nötig. Lege dafür zuerst einen lokalen Schlüssel für die Erweiterung an.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexEnroll": {
+        "message": "Gerätebestätigung einrichten",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexApprove": {
+        "message": "Anmeldung bestätigen",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexCancel": {
+        "message": "Abbrechen",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexUnavailable": {
+        "message": "Öffne die passende HTTPS-Seite im aktiven Tab und prüfe das angeforderte Konto.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexFailed": {
+        "message": "Anfrage abgebrochen, abgelaufen oder nicht unterstützt. Erneut versuchen oder Browser-Anmeldung nutzen.",
+        "description": "Passkey authentication in password details"
+    },
+    "KpexSent": {
+        "message": "Antwort gesendet. Prüfe das Ergebnis auf der Website.",
+        "description": "Passkey authentication in password details"
+    },
+    "CopyTotp": {
+        "message": "Kopieren",
+        "description": "Copy current one-time password"
+    },
     "extensionName": {
         "message": "Passwörter für Nextcloud Browser Extension",
         "description": "Name of the extension."

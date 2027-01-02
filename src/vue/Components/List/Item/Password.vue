@@ -1,15 +1,20 @@
 <template>
     <li class="item password-item">
-        <div class="item-main" :class="{'has-menu':showMenu}">
+        <div class="item-main" :class="{'has-menu':showMenu, 'with-fill':canFill || passkey}">
             <div class="label" @click="sendPassword()" :title="title" v-on:transitionend="calculateOverflow">
                 <favicon :password="password.getId()" :size="32" v-if="favicon"/>
                 <div ref="scrollContainer" class="scroll-container" :style="titleVars">
                     <span ref="scrollElement" class="scroll-element" :class="titleClass">{{ label }}</span>
                 </div>
             </div>
+            <button type="button" class="fill-only" v-if="passkey" @click="showDetails()">Passkey</button>
+            <button type="button" class="fill-only" v-else-if="canFill" :disabled="filling"
+                    :title="fillHint" @click="fillWithoutSubmit">
+                <translate say="PasswordFillOnly"/>
+            </button>
             <div class="options">
                 <icon icon="user" hover-icon="clipboard" @click="copy('username')" draggable="true" @dragstart="drag($event, 'username')" v-if="hasUsername"/>
-                <icon icon="key" font="solid" hover-icon="clipboard" hover-font="regular" @click="copy('password')" draggable="true" @dragstart="drag($event, 'password')"/>
+                <icon v-if="!passkey" icon="key" font="solid" hover-icon="clipboard" hover-font="regular" @click="copy('password')" draggable="true" @dragstart="drag($event, 'password')"/>
                 <icon icon="ellipsis-h" font="solid" @click="toggleMenu()"/>
             </div>
             <icon :class="securityClass" icon="shield-alt" font="solid"/>
@@ -20,6 +25,8 @@
 </template>
 
 <script>
+    import {isPasskeyEntry} from '@js/Helper/CredentialKind.mjs';
+    import {fillOnly} from '@js/Helper/FillOnly.mjs';
     import {Password} from 'passwords-client/models';
     import Icon from '@vue/Components/Icon';
     import MessageService from '@js/Services/MessageService';
@@ -52,6 +59,7 @@
 
         data() {
             return {
+                filling  : false,
                 active   : true,
                 showMenu : false,
                 overflow : 0,
@@ -60,6 +68,16 @@
         },
 
         computed: {
+            passkey() {
+                return isPasskeyEntry(this.password);
+            },
+            canFill() {
+                return process.env.APP_PLATFORM === 'chrome' && !!globalThis.chrome?.scripting &&
+                    !!this.password.getPassword() && !this.passkey;
+            },
+            fillHint() {
+                return LocalisationService.translate('PasswordFillHint');
+            },
             securityClass() {
                 let types = ['secure', 'warn', 'bad'];
 
@@ -98,7 +116,23 @@
                 let overflow = this.$refs.scrollElement.scrollWidth - this.$refs.scrollContainer.offsetWidth;
                 this.overflow = overflow > 5 ? overflow:0;
             },
+            async fillWithoutSubmit() {
+                if(this.filling || !navigator.userActivation.isActive) return;
+                this.filling = true;
+                try {
+                    const success = await fillOnly(this.password).catch(() => false);
+                    if(!success) {
+                        ToastService.warning('PasswordFillRejected', null, 3).catch(ErrorManager.catch);
+                        return;
+                    }
+                    await ToastService.success(['PasswordPastedSuccess', this.password.getLabel()]);
+                    if(this.active && await SettingsService.getValue('paste.popup.close')) window.close();
+                } finally {
+                    this.filling = false;
+                }
+            },
             async sendPassword() {
+                if(this.passkey) return this.showDetails();
                 try {
                     let response = await MessageService.send({type: 'password.fill', payload: this.password.getId()});
 
@@ -249,6 +283,46 @@
                 text-align : center;
                 width      : 3rem;
                 display    : inline-block;
+            }
+        }
+
+        &.with-fill {
+            > .label {
+                min-width: 0;
+                flex: 1;
+            }
+
+            .fill-only {
+                align-self: center;
+                padding: .35rem .6rem;
+                margin: 0 .25rem;
+                background: var(--slider-active-bg-color);
+                color: var(--slider-active-fg-color);
+                border: 0;
+                border-radius: .4rem;
+                cursor: pointer;
+                font-size: .9rem;
+                font-weight: 600;
+
+                &:hover, &:focus-visible { text-decoration: underline; }
+            }
+
+            .options {
+                margin-left: 0;
+                width: 6rem;
+                pointer-events: none;
+            }
+
+            &:hover, &.has-menu, &:focus-within {
+                .options {
+                    width: 6rem;
+                    opacity: 1;
+                    pointer-events: auto;
+                    transition: none;
+                    background: inherit;
+
+                    .icon { width: 2rem; }
+                }
             }
         }
 

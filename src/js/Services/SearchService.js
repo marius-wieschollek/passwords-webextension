@@ -30,6 +30,11 @@ export default new class SearchService {
     }
 
 
+    visiblePasswords() {
+        return this._indexes.password.getAll().filter(item => !item.isHidden())
+            .map(item => this.get(item.getId())).filter(Boolean);
+    }
+
     get(id) {
         if(!this._items.has(id)) return null;
 
